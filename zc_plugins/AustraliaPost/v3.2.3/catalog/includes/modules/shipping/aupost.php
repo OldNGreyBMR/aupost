@@ -701,19 +701,22 @@ class aupost extends base
                 $i = 0;  // counter
                 $methods = [];                                                          // initialise methods array for quotes
                 // ---- normalise: Australia Post returns a single service as an object rather than an array ---- //
-                if (isset($jsonquote_letter['services']['service']) && !isset($jsonquote_letter['services']['service'][0])) {
-                    $jsonquote_letter['services']['service'] = [$jsonquote_letter['services']['service']];
+                $letterServices = $jsonquote_letter['services']['service'] ?? [];
+                if (!is_array($letterServices) || !$letterServices) {
+                    $letterServices = [];
+                } elseif (!isset($letterServices[0])) {
+                    $letterServices = [$letterServices];
                 }
-                foreach ($jsonquote_letter['services']['service'] as $foo => $bar) {
-                    $code = ($jsonquote_letter['services']['service'][$i]['code']);     // keep API code for label
+                foreach ($letterServices as $letterService) {
+                    $code = $letterService['code'];     // keep API code for label
                     $servicecode = $code;                                               // fully formatted API $code required for later sub quote
                     $code = str_replace("_", " ", strval($code));                       //$code = substr($code,11); // replace underscores with spaces
 
-                    $id = str_replace("_", "", strval($jsonquote_letter['services']['service'][$i]['code']));
+                    $id = str_replace("_", "", strval($letterService['code']));
                     // remove underscores from AusPost methods. Zen Cart uses underscore as delimiter between module and method.
                     // underscores must also be removed from case statements below.
 
-                    $cost = (float) ($jsonquote_letter['services']['service'][$i]['price']);  // convert to float for calculations
+                    $cost = (float) $letterService['price'];  // convert to float for calculations
 
                     $description = ($code);                                         // append name to code
                     $descx = ucwords(strtolower($description));                     // make sentence case
